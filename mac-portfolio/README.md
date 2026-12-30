@@ -27,11 +27,15 @@ All four content views and most desktop behavior are implemented in `src/`. Cont
 
 ```text
 mac-portfolio/
+├── .gitignore
 ├── index.html
 ├── package.json
 ├── package-lock.json
 ├── vite.config.ts
 ├── eslint.config.js
+├── tsconfig.json
+├── tsconfig.app.json
+├── tsconfig.node.json
 ├── public/
 │   ├── 404.html
 │   ├── capture.mp4
@@ -40,6 +44,7 @@ mac-portfolio/
 └── src/
     ├── main.tsx
     ├── App.tsx
+    ├── App.test.tsx
     ├── index.css
     ├── assets/
     │   └── profile-photo.jpg
@@ -65,6 +70,7 @@ mac-portfolio/
 ```bash
 npm ci
 npm run dev
+npm test
 npm run lint
 npm run build
 npm run preview
@@ -72,7 +78,7 @@ npm run preview
 
 ## Testing plan
 
-There is currently no automated test runner or test script. ESLint checks code style and common static issues; it does not verify user interactions. A focused first test layer should use Vitest, React Testing Library, and `user-event` to cover:
+Run the automated component tests with `npm test`. The suite uses Vitest, React Testing Library, `user-event`, and jsdom; ESLint remains a separate static check. Tests cover:
 
 1. The four folder labels and their matching content windows render.
 2. Spotlight filtering is case-insensitive; exact matches and the `projects` alias open the expected window; unmatched input shows the error.
@@ -80,7 +86,7 @@ There is currently no automated test runner or test script. ESLint checks code s
 4. Project and article links render with the expected destinations and safe new-tab attributes.
 5. The audio control updates the video element's mute state.
 
-Keep testable content and behavior separate from presentation. Add a small browser smoke check later for the production-built site, especially at narrow viewport widths and under the configured Pages path. Avoid timer-based assertions or attempting to test real video playback in unit tests unless a regression specifically requires them.
+The error-toast test uses fake timers only to keep the component's existing timeout from leaking between tests; it does not assert timing behavior. The audio test mocks the browser's media `play()` method rather than attempting real playback. A browser smoke check for the production build—especially at narrow viewport widths and under the configured Pages path—remains a follow-up.
 
 ## Making content easier to maintain
 
@@ -107,6 +113,6 @@ Keep the retro desktop as the memorable wrapper while helping visitors understan
 
 ## Deployment
 
-The repository-root workflow `.github/workflows/deploy.yml` runs `npm ci`, lint, and build for pushes and pull requests to `arsh-portfolio-setup`. It deploys `mac-portfolio/dist` to `gh-pages` only for pushes to that branch.
+The repository-root workflow `.github/workflows/deploy.yml` runs `npm ci`, tests, lint, and build for pushes and pull requests to `arsh-portfolio-setup`. It deploys `mac-portfolio/dist` to `gh-pages` only for pushes to that branch.
 
 The configured Vite base path is `/portfolio/`. GitHub Pages paths are case-sensitive; verify the repository Pages URL has matching casing before publishing. If the canonical Pages URL is `/Portfolio/`, use `/Portfolio/` instead.
