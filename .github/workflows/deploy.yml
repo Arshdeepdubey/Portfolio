@@ -4,6 +4,7 @@ on:
   push:
     branches: 
       - arsh-portfolio-setup
+      - phase/4-page-update
   pull_request:
     branches:
       - arsh-portfolio-setup
