@@ -4,6 +4,7 @@ on:
   push:
     branches: 
       - arsh-portfolio-setup
+      - phase/4-page-update
   pull_request:
     branches:
       - arsh-portfolio-setup
@@ -29,6 +30,10 @@ jobs:
         working-directory: mac-portfolio
         run: npm ci
 
+      - name: Run Component Tests
+        working-directory: mac-portfolio
+        run: npm test
+
       - name: Lint Code Quality Check
         working-directory: mac-portfolio
         run: npm run lint
@@ -43,7 +48,7 @@ jobs:
 
       # 2. Push the files (without the dotfiles parameter)
       - name: Push Build Output to GitHub Pages Branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/arsh-portfolio-setup'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/arsh-portfolio-setup' || github.ref == 'refs/heads/phase/4-page-update')
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: mac-portfolio/dist
